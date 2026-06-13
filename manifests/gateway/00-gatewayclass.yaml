@@ -1,0 +1,9 @@
+# GatewayClass: cluster-scoped, picks the implementation (controller) that will
+# fulfil Gateways referencing it. Here: Envoy Gateway.
+# `make gateway-install` must run first so the controller and Gateway API CRDs exist.
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata:
+  name: eg
+spec:
+  controllerName: gateway.envoyproxy.io/gatewayclass-controller

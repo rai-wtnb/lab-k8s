@@ -1,0 +1,21 @@
+# HTTPRoute: routing rules attached to the Gateway. This is the Gateway API
+# replacement for an Ingress rule. Requests with Host: whoami.localtest.me are
+# forwarded to the whoami Service on port 80.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: whoami
+  namespace: lab
+spec:
+  parentRefs:
+    - name: eg          # attaches to the Gateway named "eg" in this namespace
+  hostnames:
+    - whoami.localtest.me
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: whoami
+          port: 80

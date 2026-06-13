@@ -1,0 +1,15 @@
+# ConfigMap: non-secret configuration.
+# Demonstrates two consumption styles (see the Deployment):
+#   - a single key injected as an environment variable (APP_GREETING)
+#   - a whole file mounted as a volume (app.conf)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: whoami-config
+  namespace: lab
+data:
+  APP_GREETING: "hello from configmap"
+  app.conf: |
+    # example config file, mounted into the Pod at /etc/whoami/app.conf
+    log_level=info
+    feature_flag=on

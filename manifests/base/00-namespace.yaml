@@ -1,0 +1,8 @@
+# Namespace that isolates all the learning resources.
+# Applied first (filename prefix 00-) so the resources below have a home.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab
+  labels:
+    purpose: learning

@@ -1,0 +1,17 @@
+# Gateway: the L4-L7 entry point. Envoy Gateway provisions an Envoy proxy
+# (Deployment + Service in the envoy-gateway-system namespace) for this Gateway.
+# One HTTP listener on port 80, accepting routes from the same namespace.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: eg
+  namespace: lab
+spec:
+  gatewayClassName: eg
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces:
+          from: Same

@@ -1,0 +1,75 @@
+# Deployment: 3 replicas of traefik/whoami, a tiny HTTP server that echoes the
+# request and, crucially, its own Pod hostname. That makes Service load-balancing
+# visible: repeated requests show different hostnames.
+#
+# Image is multi-arch (amd64/arm/arm64), so it runs on Apple Silicon kind nodes.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: whoami
+  namespace: lab
+  labels:
+    app: whoami
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: whoami
+  template:
+    metadata:
+      labels:
+        app: whoami
+    spec:
+      containers:
+        - name: whoami
+          image: traefik/whoami:v1.10.3
+          ports:
+            - name: http
+              containerPort: 80
+          # Inject config from the ConfigMap and Secret as environment variables.
+          # Verify inside a Pod with: kubectl -n lab exec deploy/whoami -- env | grep APP_
+          env:
+            - name: APP_GREETING
+              valueFrom:
+                configMapKeyRef:
+                  name: whoami-config
+                  key: APP_GREETING
+            - name: APP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: whoami-secret
+                  key: APP_TOKEN
+          # Mount one ConfigMap key as a file.
+          # Verify with: kubectl -n lab exec deploy/whoami -- cat /etc/whoami/app.conf
+          volumeMounts:
+            - name: config
+              mountPath: /etc/whoami
+              readOnly: true
+          # Requests/limits let the scheduler place Pods and cap usage.
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+          # Probes: readiness gates traffic; liveness restarts a wedged container.
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+      volumes:
+        - name: config
+          configMap:
+            name: whoami-config
+            items:
+              - key: app.conf
+                path: app.conf

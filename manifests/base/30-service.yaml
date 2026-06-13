@@ -1,0 +1,20 @@
+# Service: a stable in-cluster address that load-balances across the whoami Pods.
+# ClusterIP is reachable only from inside the cluster at:
+#   whoami.lab.svc.cluster.local:80
+# Use `make verify` to curl it from a throwaway Pod and watch requests spread
+# across the 3 replicas.
+apiVersion: v1
+kind: Service
+metadata:
+  name: whoami
+  namespace: lab
+  labels:
+    app: whoami
+spec:
+  type: ClusterIP
+  selector:
+    app: whoami        # routes to Pods carrying this label
+  ports:
+    - name: http
+      port: 80         # the Service port
+      targetPort: http # the container port name from the Deployment
