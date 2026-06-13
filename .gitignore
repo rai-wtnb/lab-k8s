@@ -1,0 +1,22 @@
+# macOS
+.DS_Store
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+
+# Local overrides (keep machine-specific tweaks out of git)
+*.local
+*.local.yaml
+colima/colima.local.yaml
+
+# Exported credentials / kubeconfig dumps — never commit these
+*.kubeconfig
+kubeconfig*
+.env
+.env.*
+
+# Misc
+tmp/
+*.log

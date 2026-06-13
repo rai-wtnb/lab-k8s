@@ -1,0 +1,36 @@
+# =============================================================================
+# Declarative Colima config for the lab-k8s learning environment.
+#
+# This file is the source of truth. `make colima-up` copies it to
+#   ~/.colima/<profile>/colima.yaml
+# and then runs `colima start`. Omitted keys fall back to Colima defaults.
+#
+# Keys mirror Colima 0.10.x config (see ~/.colima/default/colima.yaml for the
+# full annotated schema). Valid values verified against `colima start --help`.
+#
+# CAUTION (from Colima's own field notes):
+#   - arch / runtime / vmType / mountType  : cannot change after the VM is created
+#   - disk                                 : can only be increased
+#   To change any of the above, recreate the VM: `colima delete && make colima-up`.
+#   CPU / memory changes apply on restart: `make colima-down && make colima-up`.
+# =============================================================================
+
+# VM resources
+cpu: 4
+memory: 8        # GiB
+disk: 60         # GiB (container data)
+
+# Platform (Apple Silicon)
+arch: aarch64
+vmType: vz       # macOS Virtualization.framework (fastest; needs macOS 13+)
+mountType: virtiofs
+
+# Container runtime (we drive Kubernetes via kind, not Colima's built-in k3s)
+runtime: docker
+
+# Keep Colima's bundled Kubernetes OFF — kind provides the cluster instead.
+kubernetes:
+  enabled: false
+
+# Set as the active Docker context on startup.
+autoActivate: true

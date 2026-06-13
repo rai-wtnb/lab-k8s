@@ -1,0 +1,61 @@
+# =============================================================================
+# Kind cluster: local-1 (multi-node, for learning)
+#   - Minimal multi-node layout: control-plane x1 + worker x2
+#   - Port mappings + ingress-ready label for practicing Ingress
+#
+# Cluster/context name: "local-1" -> kubeconfig context is "kind-local-1"
+#   (kind always prefixes the context with "kind-"; the "-1" leaves room for
+#    local-2, local-3, ... when adding more clusters later)
+#
+# Create: kind create cluster --config kind/cluster-local-1.yaml
+#   (or via Makefile: make up)
+#
+# Config schema: https://kind.sigs.k8s.io/docs/user/configuration/
+# Node image: official image for kind v0.32.0 (from release notes, pinned by SHA256)
+# =============================================================================
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: local-1
+
+networking:
+  # API server address the kubeconfig points to. Reachable as 127.0.0.1 via Colima.
+  apiServerAddress: "127.0.0.1"
+  # Fixed host port. Use a distinct port per cluster to avoid clashes when
+  # running multiple clusters at once.
+  apiServerPort: 6443
+  # Use non-overlapping Pod/Service subnets per cluster so routing does not
+  # collide if you later experiment with cross-cluster networking.
+  podSubnet: "10.10.0.0/16"
+  serviceSubnet: "10.11.0.0/16"
+  # kube-proxy mode: iptables | nftables | ipvs
+  kubeProxyMode: "iptables"
+
+nodes:
+  # --- control plane ---
+  - role: control-plane
+    image: kindest/node:v1.36.1@sha256:3489c7674813ba5d8b1a9977baea8a6e553784dab7b84759d1014dbd78f7ebd5
+    # Label the node so an Ingress controller can be scheduled on the control-plane.
+    kubeadmConfigPatches:
+      - |
+        kind: InitConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            node-labels: "ingress-ready=true"
+    # Forward ports from the Mac (Colima VM) to the in-cluster Ingress (80/443).
+    extraPortMappings:
+      - containerPort: 80
+        hostPort: 8080
+        protocol: TCP
+      - containerPort: 443
+        hostPort: 8443
+        protocol: TCP
+
+  # --- workers x2 ---
+  - role: worker
+    image: kindest/node:v1.36.1@sha256:3489c7674813ba5d8b1a9977baea8a6e553784dab7b84759d1014dbd78f7ebd5
+    labels:
+      tier: app
+  - role: worker
+    image: kindest/node:v1.36.1@sha256:3489c7674813ba5d8b1a9977baea8a6e553784dab7b84759d1014dbd78f7ebd5
+    labels:
+      tier: app
